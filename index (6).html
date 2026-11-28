@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Test — Think Level 1</title>
+<style>
+:root{--ink:#1d2433;--bg:#eef2f7;--card:#fff;--ac:#1f6feb;--ok:#1a7f4b;--bad:#c62828;--line:#d6dde8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none}
+input,button{font:inherit}
+input{user-select:text;-webkit-user-select:text}
+.scr{max-width:720px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:14px}
+h1{font-size:26px;margin:0 0 6px}
+.mut{color:#5b6679;font-size:15px}
+input[type=text],input[type=password]{width:100%;padding:12px;border:2px solid var(--line);border-radius:8px;margin:6px 0 12px;font-size:18px}
+input:focus{outline:none;border-color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:12px 22px;cursor:pointer;font-weight:bold}
+.btn.g{background:#e3e8f0;color:var(--ink)}
+.btn:disabled{opacity:.4}
+ul{padding-left:20px;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;font-family:system-ui,sans-serif;font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.p{font-size:21px;margin:4px 0 16px}
+.opt{display:block;width:100%;text-align:left;padding:13px 15px;margin:8px 0;background:#fff;border:2px solid var(--line);border-radius:8px;cursor:pointer;font-size:18px}
+.opt.sel{border-color:var(--ac);background:#e8f0fe}
+.tok{display:inline-block;margin:4px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.ans{min-height:56px;border-bottom:2px dashed var(--ac);margin:6px 0 14px;padding:4px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+#grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+#grid b{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:#e3e8f0;font:13px system-ui,sans-serif;cursor:pointer}
+#grid b.a{background:#bcd6ff}#grid b.c{outline:2px solid var(--ac)}
+#warn{position:fixed;inset:0;background:rgba(120,0,0,.92);color:#fff;display:none;place-items:center;text-align:center;padding:24px;z-index:9}
+#warn div{max-width:480px}
+table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif}td,th{border:1px solid var(--line);padding:6px;text-align:left}
+.big{font-size:48px;font-weight:bold;color:var(--ok)}
+[hidden]{display:none!important}
+</style></head><body>
+
+<div id="start" class="scr" hidden>
+ <div class="card">
+  <h1>English Test</h1>
+  <p class="mut">Think Level 1 · Extension Tests 4 + 5 · <span id="cnt"></span> вопросов</p>
+  <label>Имя и фамилия</label><input id="nm" type="text" autocomplete="off">
+  <p><b>Правила:</b></p>
+  <ul>
+   <li>Не переключайся на другие вкладки и приложения, пока идёт тест.</li>
+   <li>Каждый выход из теста — нарушение. После 3 нарушений тест завершится автоматически.</li>
+   <li>Нельзя обновлять страницу и закрывать её. Если тест прервётся — позови учителя: он разрешит начать заново.</li>
+   <li>Копировать и вставлять нельзя.</li>
+  </ul>
+  <button class="btn" id="go">Начать тест</button>
+ </div>
+ <a href="#" id="adm" class="mut">Учитель</a>
+</div>
+
+<div id="lock" class="scr" hidden>
+ <div class="card">
+  <h1 id="lt"></h1>
+  <p class="mut">Чтобы начать заново, нужен код учителя. Результат прошлой попытки сохранён, если тест был завершён.</p>
+  <input id="pin" type="password" placeholder="Код учителя">
+  <button class="btn" id="unl">Разрешить</button> <span id="pe" style="color:var(--bad)"></span>
+ </div>
+</div>
+
+<div id="test" class="scr" hidden>
+ <div class="top"><span id="pr"></span></div>
+ <div class="bar"><i id="bi"></i></div>
+ <div class="card" style="margin-top:12px"><div id="q"></div></div>
+ <div class="nav"><button class="btn g" id="pv">Назад</button><button class="btn" id="nx">Дальше</button></div>
+ <div id="grid"></div>
+ <p style="text-align:center"><button class="btn g" id="fin">Завершить тест</button></p>
+</div>
+
+<div id="done" class="scr" hidden>
+ <div class="card" style="text-align:center">
+  <h1>Тест завершён</h1>
+  <p class="mut" id="dr"></p>
+  <div class="big" id="sc"></div>
+  <p class="mut">Результат сохранён. Можно закрыть страницу.</p>
+ </div>
+</div>
+
+<div id="admin" class="scr" hidden>
+ <div class="card">
+  <h1>Панель учителя</h1>
+  <p><button class="btn" id="csv">Скачать CSV</button> <button class="btn g" id="resend">Отправить в таблицу</button> <button class="btn g" id="back">Назад</button></p>
+  <p><button class="btn" id="liveb">Онлайн-панель</button></p><div id="live" hidden><p class="mut" id="lm"></p><div style="overflow-x:auto"><table id="lt2"></table></div></div><h3>Результаты на этом устройстве</h3><div style="overflow-x:auto"><table id="tb"></table></div>
+ </div>
+</div>
+
+<div id="warn"><div><h1 id="wt"></h1><p id="wm"></p><button class="btn" id="wb">Вернуться в тест</button></div></div>
+
+<script>
+/* ===== НАСТРОЙКИ ===== */
+const CFG={
+ PIN:'1234',          // код учителя — ИЗМЕНИТЕ
+ DB:'https://msdilnozassite-default-rtdb.firebaseio.com',  // адрес базы Firebase (без / в конце)
+ ROOM:'class-7x9k2q',  // секретное имя комнаты — придумайте своё (буквы и цифры)
+ MAX_VIOL:3           // сколько выходов из теста допускается
+};
+
+/* ===== ВОПРОСЫ =====
+ 'c' = выбор ответа: ['c', вопрос, правильный, неправильные...]
+ 'f' = вписать:      ['f', вопрос, 'ответ1|ответ2']
+ 'o' = составить предложение из слов: ['o', предложение] */
+const Q=[
+/* --- Test 4: семья --- */
+['c','My mum’s mum is my ___ .','grandma','aunt','cousin','sister'],
+['c','My mother is my dad’s ___ .','wife','sister','cousin','aunt'],
+['c','My dad’s sister is my ___ .','aunt','uncle','cousin','grandma'],
+['c','My uncle and aunt’s son is my ___ .','cousin','brother','uncle','grandpa'],
+['f','My mum’s parents and my dad’s parents are my g__________ . (one word)','grandparents'],
+/* --- Test 4: притяжательные --- */
+['f','Are they Julia and Harry’s parents? — No, ___ parents are not here now. (they)','their'],
+['f','Is this your phone number? — No, ___ is 6754321. (I)','mine'],
+['f','Is this your parents’ car? — No, it isn’t ___ . (they)','theirs'],
+['f','Is it time for dinner, Mum? — Yes, wash ___ hands, children! (you)','your'],
+['f','Is that Jane’s mum? — No, ___ mum is tall and thin. (she)','her'],
+['c','Is this Tom and Ann’s house? — Yes, it’s ___ .','theirs','their','them','they'],
+['c','This is not my pen. It’s ___ .','hers','her','she','she’s'],
+['c','Is that your dog? — No, ___ dog is black.','my','mine','me','I'],
+/* --- Test 4: Who's / Whose --- */
+['c','___ mum works in a department store?','Whose','Who’s'],
+['c','___ your English teacher?','Who’s','Whose'],
+['c','___ aunt is Margaret?','Whose','Who’s'],
+['c','___ your favourite football player?','Who’s','Whose'],
+['c','___ tennis racket is orange and green?','Whose','Who’s'],
+['c','___ sitting next to John?','Who’s','Whose'],
+/* --- Test 4: was / were --- */
+['f','Were you at school yesterday? — No, I ___ .','wasn’t|wasn\'t|was not'],
+['f','___ John upset about Mary? — No, he wasn’t.','was'],
+['f','___ the film good? — No, it wasn’t.','was'],
+['f','Was the film good? — No, it ___ very boring.','was'],
+['f','___ there many people at the museums?','were'],
+['f','Yes, there ___ a lot of tourists.','were'],
+['f','Where ___ you and your brother at the weekend?','were'],
+['f','We ___ at home.','were'],
+['f','___ Pat and Sarah at Jane’s party?','were'],
+['f','No, they ___ at Jane’s party.','weren’t|weren\'t|were not'],
+/* --- Test 4: блог --- */
+['f','When I ___ a child, my parents were very poor. (be)','was'],
+['f','When I was a child, my parents ___ very poor. (be)','were'],
+['f','There weren’t ___ toys for us to play with.','any'],
+['f','Now I ___ 80 years old. (be)','am|’m|\'m'],
+['f','I love it when my son brings ___ children to visit. (he)','his'],
+['f','My daughter brings ___ , too. (she, = her children)','hers'],
+/* --- Test 5: прилагательные --- */
+['c','A person with no home is ___ .','homeless','tidy','safe','hot'],
+['c','My room is clean and ___ . Everything is in its place.','tidy','homeless','hot','ancient'],
+['c','This armchair is very ___ . I love sitting in it.','comfortable','ancient','homeless','tidy'],
+['c','The Colosseum in Rome is an ___ building.','ancient','tidy','safe','comfortable'],
+['c','It’s ___ in the desert in summer — 45 degrees!','hot','safe','tidy','homeless'],
+['c','It’s a ___ city. You can walk at night without any problems.','safe','hot','homeless','tidy'],
+/* --- Test 5: -ed / -ing --- */
+['f','The Lego house looked ___ . (fascinate)','fascinating'],
+['f','The exam was difficult. I’m very ___ . (worry)','worried'],
+['f','Skiing was ___ and I loved it. (excite)','exciting'],
+['f','Her two-hour talk was really ___ . (bore)','boring'],
+['f','After his marathon, Bob was very ___ . (tire)','tired'],
+['f','I was ___ at his news. (shock)','shocked'],
+/* --- Test 5: отрицание в Past Simple --- */
+['f','Negative: My parents ___ in Paris in 2001. (live)','didn’t live|didn\'t live|did not live'],
+['f','Negative: Jane ___ all day yesterday. (study)','didn’t study|didn\'t study|did not study'],
+['f','Negative: The bus ___ at the hospital. (stop)','didn’t stop|didn\'t stop|did not stop'],
+['f','Negative: The children ___ the party. (enjoy)','didn’t enjoy|didn\'t enjoy|did not enjoy'],
+['f','Negative: We ___ the tennis match. (watch)','didn’t watch|didn\'t watch|did not watch'],
+['f','Negative: My brother ___ to buy a car. (want)','didn’t want|didn\'t want|did not want'],
+/* --- Test 5: диалог --- */
+['f','___ you enjoy your party? — Yes, of course.','did'],
+['f','Yes, of course. I ___ all my friends. (invite)','invited'],
+['f','We ___ to music all night. (listen)','listened'],
+['f','We listened to music and ___ all night. (dance)','danced'],
+['f','What present ___ you order?','did'],
+['f','A new tablet! Mum ___ it from the internet. (order)','ordered'],
+/* --- Test 5: вопросы --- */
+['o','What did you play with when you were a child?'],
+['o','Where did you live when you were a baby?'],
+['o','What did you watch on TV yesterday?'],
+['o','What did you study last night?'],
+['o','When did you tidy your room?'],
+/* --- Test 5: Past Simple, предложения --- */
+['f','On Friday morning, Paul ___ to get up at 8.30. (decide)','decided'],
+['f','He ___ to buy a present for Janet. (plan)','planned'],
+['f','He ___ around for a while. (look)','looked'],
+['f','The assistant ___ him an expensive bottle. (show)','showed'],
+['f','When he ___ into Janet’s house, ... (walk)','walked'],
+['f','Janet ___ opening it at the shop. (start)','started'],
+/* --- Test 5: орфография --- */
+['c','Past simple of “stop”:','stopped','stoped','stopt','stopd'],
+['c','Past simple of “study”:','studied','studyed','studed','studdied'],
+['c','Past simple of “try”:','tried','tryed','trid','trys'],
+['c','Past simple of “dance”:','danced','danceed','dancd','danse'],
+['c','Past simple of “plan”:','planned','planed','planted','plannd']
+];
+/* Сопоставление: вопрос → ответ (дистракторы берутся из остальных ответов) */
+const M=[
+['Who’s that woman?','She’s my Uncle John’s wife.'],
+['Who’s your English teacher?','Mr Jones. He’s from Dublin.'],
+['Whose tennis racket is orange and green?','Brian’s. He likes those colours.'],
+['Whose mum works in a department store?','Jenny’s. She buys her clothes there.'],
+['Who’s sitting next to John?','Peter. He’s John’s cousin.']];
+
+/* ===== ДВИЖОК ===== */
+const $=s=>document.querySelector(s),LS=localStorage;
+const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
+const set=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const show=id=>{document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!=id)};
+M.forEach(([q,a])=>Q.push(['c',q,a,...shuf(M.filter(m=>m[1]!=a)).slice(0,3).map(m=>m[1])]));
+$('#cnt').textContent=Q.length;
+let S=null,lastV=0;
+
+const given=(it,x)=>it.t=='o'?(x||[]).map(i=>it.w[i]).join(' '):(x||'');
+const ok=(it,x)=>{const g=given(it,x);return it.t=='c'?g===it.a:it.t=='f'?it.a.some(z=>norm(z)===norm(g)):norm(g)===it.a};
+const has=(it,x)=>it.t=='o'?x&&x.length:x&&String(x).trim();
+
+let pl,lt;
+function init(){
+ clearInterval(pl);const st=get('st');
+ if(st){$('#lt').textContent=st.run?'Тест прерван':'Тест уже сдан';show('lock');
+  if(st.run&&st.id&&CFG.DB)pl=setInterval(()=>db('live/'+st.id+'/u').then(r=>r.json()).then(d=>{if(d===true)reset(st)}).catch(()=>{}),5000)}
+ else show('start');
+}
+function reset(st){clearInterval(pl);if(st&&st.id)send('live/'+st.id,'PATCH',{st:'reset',u:null,t:{'.sv':'timestamp'}});LS.removeItem('st');$('#pe').textContent='';show('start')}
+$('#unl').onclick=()=>{
+ if($('#pin').value===CFG.PIN){reset(get('st'));$('#pin').value=''}
+ else $('#pe').textContent='Неверный код'};
+
+$('#go').onclick=()=>{
+ const name=$('#nm').value.trim();
+ if(name.length<3){alert('Введи имя и фамилию');return}
+ S={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,n:0,ans:[],v:0,log:[],t0:Date.now(),
+  items:shuf(Q).map(q=>{const t=q[0],it={t,p:q[1]};
+   if(t=='c'){it.a=q[2];it.o=shuf(q.slice(2))}
+   else if(t=='f')it.a=q[2].split('|');
+   else{it.a=norm(q[1]);it.w=shuf(it.a.split(' '));it.p='Составь вопрос: нажимай на слова по порядку.'}
+   return it})};
+ set('st',{run:1,name,id:S.id});
+ S.hb=setInterval(()=>hb('run'),10000);hb('run');
+ grid();show('test');render();
+};
+
+function grid(){$('#grid').innerHTML=S.items.map((_,i)=>`<b data-i="${i}">${i+1}</b>`).join('')}
+function render(){
+ const it=S.items[S.n],a=S.ans[S.n];let h=`<p class="p">${it.p}</p>`;
+ if(it.t=='c')h+=it.o.map((o,i)=>`<button class="opt${a===o?' sel':''}" data-i="${i}">${o}</button>`).join('');
+ else if(it.t=='f')h+=`<input type="text" id="fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Впиши ответ" value="${esc(a||'')}">`;
+ else{const c=a||[];
+  h+=`<div class="ans">${c.map(i=>`<span class="tok" data-r="${i}">${it.w[i]}</span>`).join('')}</div>`+
+  it.w.map((w,i)=>c.includes(i)?'':`<span class="tok" data-a="${i}">${w}</span>`).join('')}
+ $('#q').innerHTML=h;
+ $('#pr').textContent=`Вопрос ${S.n+1} из ${S.items.length}`;
+ $('#bi').style.width=(S.n+1)/S.items.length*100+'%';
+ $('#pv').disabled=!S.n;$('#nx').disabled=S.n==S.items.length-1;
+ document.querySelectorAll('#grid b').forEach((b,i)=>b.className=(has(S.items[i],S.ans[i])?'a ':'')+(i==S.n?'c':''));
+ const fi=$('#fi');if(fi)fi.oninput=()=>{S.ans[S.n]=fi.value;render_grid()};
+}
+function render_grid(){document.querySelectorAll('#grid b').forEach((b,i)=>b.className=(has(S.items[i],S.ans[i])?'a ':'')+(i==S.n?'c':''))}
+$('#q').onclick=e=>{
+ const t=e.target,it=S.items[S.n];
+ if(t.dataset.i!==undefined&&it.t=='c'){S.ans[S.n]=it.o[+t.dataset.i];render()}
+ if(t.dataset.a!==undefined){(S.ans[S.n]=S.ans[S.n]||[]).push(+t.dataset.a);render()}
+ if(t.dataset.r!==undefined){S.ans[S.n]=S.ans[S.n].filter(i=>i!=+t.dataset.r);render()}
+};
+$('#nx').onclick=()=>{S.n++;render()};
+$('#pv').onclick=()=>{S.n--;render()};
+$('#grid').onclick=e=>{if(e.target.dataset.i!==undefined){S.n=+e.target.dataset.i;render()}};
+$('#fin').onclick=()=>{
+ const u=S.items.filter((it,i)=>!has(it,S.ans[i])).length;
+ if(confirm(u?`Без ответа: ${u}. Завершить тест?`:'Завершить тест?'))finish('Сдал')};
+
+function finish(reason){
+ if(!S||S.done)return;S.done=1;clearInterval(S.hb);
+ const sc=S.items.filter((it,i)=>ok(it,S.ans[i])).length;
+ const r={ts:Date.now(),type:'final',id:S.id,status:'done',n:S.items.length,answered:S.items.filter((it,i)=>has(it,S.ans[i])).length,name:S.name,score:sc,total:S.items.length,violations:S.v,reason,
+  mins:Math.round((Date.now()-S.t0)/6e4),date:new Date().toLocaleString('ru-RU'),
+  detail:S.items.map((it,i)=>[it.t=='o'?it.a:it.p,given(it,S.ans[i]),ok(it,S.ans[i])?1:0])};
+ const rs=get('res',[]);rs.push(r);set('res',rs);send('results/'+S.id,'PUT',r);send('live/'+S.id,'PATCH',{name:S.name,st:'done',n:r.total,a:r.answered,v:S.v,t:{'.sv':'timestamp'}});
+ set('st',{done:1,name:S.name});
+ $('#warn').style.display='none';
+ $('#sc').textContent=`${sc} / ${r.total}`;
+ $('#dr').textContent=reason=='Сдал'?S.name:`${S.name} · ${reason}`;
+ show('done');
+}
+function hb(st){if(S&&!S.done)send('live/'+S.id,'PATCH',{name:S.name,n:S.n+1,a:S.items.filter((it,i)=>has(it,S.ans[i])).length,v:S.v,st,t:{'.sv':'timestamp'}})}
+function send(p,m,b){if(CFG.DB)db(p,m,b).catch(()=>{})}
+
+/* ===== Контроль выхода из теста ===== */
+function viol(why){
+ if(!S||S.done||Date.now()-lastV<1500)return;lastV=Date.now();
+ S.v++;S.log.push(why);hb('run');
+ if(S.v>=CFG.MAX_VIOL){finish('Нарушения правил');return}
+ $('#wt').textContent=`Нарушение ${S.v} из ${CFG.MAX_VIOL}`;
+ $('#wm').textContent='Ты вышел из теста. Не переключайся на другие окна! После '+CFG.MAX_VIOL+' нарушений тест завершится.';
+ $('#warn').style.display='grid';
+}
+$('#wb').onclick=()=>{$('#warn').style.display='none'};
+document.addEventListener('visibilitychange',()=>document.hidden&&viol('Переключил вкладку'));
+addEventListener('blur',()=>viol('Окно потеряло фокус'));
+addEventListener('beforeunload',e=>{if(S&&!S.done){e.preventDefault();e.returnValue=''}});
+['contextmenu','copy','cut','paste','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(S&&!S.done)e.preventDefault()}));
+document.addEventListener('keydown',e=>{
+ if(!S||S.done)return;
+ if(e.key=='F12'||(e.ctrlKey||e.metaKey)&&'cvxuspai'.includes(e.key.toLowerCase())&&e.target.tagName!='INPUT')e.preventDefault();
+ if(e.ctrlKey&&e.shiftKey)e.preventDefault()});
+
+/* ===== Панель учителя ===== */
+let RES=[];
+const db=(p,m,b)=>fetch(`${CFG.DB}/${CFG.ROOM}/${p}.json`,{method:m||'GET',body:b?JSON.stringify(b):undefined});
+function drawRes(){
+ $('#tb').innerHTML='<tr><th>Дата</th><th>Имя</th><th>Балл</th><th>Нарушения</th><th>Статус</th><th>Мин</th></tr>'+
+  RES.map(r=>`<tr><td>${r.date}</td><td>${esc(r.name)}</td><td>${r.score}/${r.total}</td><td>${r.violations}</td><td>${r.reason}</td><td>${r.mins}</td></tr>`).join('')}
+$('#adm').onclick=async e=>{e.preventDefault();if(prompt('Код учителя')!==CFG.PIN)return;
+ RES=get('res',[]);
+ if(CFG.DB)try{const d=await(await db('results')).json();if(d&&!d.error)RES=Object.values(d)}catch(x){}
+ RES.sort((a,b)=>(a.ts||0)-(b.ts||0));drawRes();show('admin')};
+$('#back').onclick=()=>{clearInterval(lt);init()};
+$('#csv').onclick=()=>{
+ const c=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ const t='\ufeffДата,Имя,Балл,Из,Нарушения,Статус,Минуты\n'+RES.map(r=>[r.date,r.name,r.score,r.total,r.violations,r.reason,r.mins].map(c).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='results.csv';a.click()};
+$('#resend').onclick=()=>{get('res',[]).forEach(r=>send('results/'+r.id,'PUT',r));alert('Отправлено')};
+$('#liveb').onclick=()=>{
+ $('#live').hidden=false;
+ if(!CFG.DB){$('#lm').textContent='Укажите DB в настройках.';return}
+ clearInterval(lt);liveLoad();lt=setInterval(liveLoad,5000)};
+function liveLoad(){
+ db('live').then(r=>r.json()).then(o=>{
+  if(o&&o.error){$('#lm').textContent='Нет доступа к базе: проверьте правила (Rules) в Firebase';return}
+  const d=Object.entries(o||{}).map(([id,x])=>({id,...x}));
+  $('#lm').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU')+(d.length?'':' · пока никто не начал тест');
+  $('#lt2').innerHTML='<tr><th>Имя</th><th>Вопрос</th><th>Отвечено</th><th>Нарушения</th><th>Статус</th><th></th></tr>'+
+   d.sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(x=>{
+    const old=Date.now()-x.t>30000,st=x.st=='done'?'сдал':x.st=='reset'?'начал заново':old?'нет сигнала':'проходит';
+    return `<tr${st=='нет сигнала'?' style="background:#fde8e8"':''}><td>${esc(String(x.name))}</td><td>${x.n}</td><td>${x.a}</td><td>${x.v}</td><td>${st}</td><td>${st=='нет сигнала'?`<button class="btn g" data-u="${x.id}">Разрешить заново</button>`:''}</td></tr>`}).join('')
+ }).catch(()=>{$('#lm').textContent='Нет связи с базой'})}
+$('#lt2').onclick=e=>{const id=e.target.dataset.u;if(id)db('live/'+id,'PATCH',{u:true}).then(()=>{e.target.textContent='Разрешено';e.target.disabled=true})};
+
+init();
+</script></body></html>
